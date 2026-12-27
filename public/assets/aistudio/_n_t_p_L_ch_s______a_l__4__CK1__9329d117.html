@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngân hàng câu hỏi Lịch sử &amp; Địa lí 4 (CK1)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito (hỗ trợ đầy đủ dấu tiếng Việt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            nunito: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBF2',
+            tealbrand: '#0D9488',
+            orangebrand: '#F97316',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFBF2;
+      background-image:
+        radial-gradient(#FED7AA 0.8px, transparent 0.8px),
+        radial-gradient(#99F6E4 0.8px, #FFFBF2 0.8px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #1e293b;
+    }
+
+    .card-soft {
+      box-shadow: 0 4px 0 rgba(13, 148, 136, 0.08), 0 10px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .btn-pop {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(2px);
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+      padding: 2px 10px;
+      margin: 2px 3px;
+      border-bottom: 3px dashed #0D9488;
+      background-color: #F0FDFA;
+      color: #0F766E;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      vertical-align: middle;
+    }
+    .blank-slot:hover {
+      background-color: #CCFBF1;
+    }
+    .blank-slot.active {
+      border-bottom-style: solid;
+      border-color: #F97316;
+      background-color: #FFEDD5;
+      color: #C2410C;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+    .blank-slot.correct {
+      border-color: #10B981;
+      background-color: #D1FAE5;
+      color: #065F46;
+      border-bottom-style: solid;
+    }
+    .blank-slot.wrong {
+      border-color: #EF4444;
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border-bottom-style: solid;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-teal-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0D9488] flex items-center justify-center text-white text-xl shadow-md shrink-0">
+          📚
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-[#0D9488] leading-tight">
+            Lịch sử &amp; Địa lí 4 (CK1)
+          </h1>
+          <p class="text-[11px] sm:text-xs font-extrabold text-[#F97316]">
+            Ngân hàng câu hỏi • Đảo ngẫu nhiên • Kết nối Google Sheets
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="timer-badge" class="hidden bg-orange-50 border-2 border-orange-200 text-orange-700 px-2.5 py-1 rounded-xl text-xs font-black">
+          ⏱ 00:00
+        </span>
+        <span id="score-badge" class="hidden bg-teal-50 border-2 border-teal-200 text-teal-800 px-2.5 py-1 rounded-xl text-xs font-black">
+          ⭐ 0.0 / 10
+        </span>
+        <button id="btn-sound" type="button" class="btn-pop bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 text-teal-700 px-2.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1" title="Bật / tắt âm thanh">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline">Âm thanh</span>
+        </button>
+        <button id="btn-settings" type="button" class="btn-pop bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1" title="Cài đặt URL Google Apps Script cho giáo viên">
+          ⚙️ <span class="hidden sm:inline">Cài đặt GV</span>
+        </button>
+      </div>
+    </div>
+    <!-- Thanh tiến độ -->
+    <div id="progress-wrap" class="hidden w-full bg-teal-50 h-2 overflow-hidden">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-[#0D9488] via-teal-400 to-[#F97316] transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+    <!-- ==================== MÀN HÌNH BẮT ĐẦU (LOBBY) ==================== -->
+    <section id="lobby-screen" class="space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-teal-100 card-soft space-y-6">
+        <!-- Trạng thái kết nối Google Sheets -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div id="gs-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold border-2 bg-amber-50 border-amber-200 text-amber-800">
+            <span id="gs-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span id="gs-status-text">Chưa dán URL Web App (Bấm ⚙️ Cài đặt GV)</span>
+          </div>
+          <button id="btn-open-leaderboard" type="button" class="btn-pop inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 text-[#F97316] px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm">
+            🏆 Bảng xếp hạng (Google Sheets)
+          </button>
+        </div>
+
+        <div class="text-center space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#0D9488]">
+            Ôn tập Lịch sử &amp; Địa lí lớp 4
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-slate-600 max-w-2xl mx-auto">
+            Đầy đủ đề cương <span class="text-[#0D9488]">Thăng Long – Hà Nội, Bài 5, Bài 8</span> và bộ <span class="text-[#F97316]">28 câu Đúng / Sai</span>. Mỗi lượt chơi đều đảo ngẫu nhiên câu hỏi và đáp án!
+          </p>
+        </div>
+
+        <!-- Nhập thông tin học sinh -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+          <div>
+            <label for="input-name" class="block text-sm font-extrabold text-teal-800 mb-1.5">👤 Họ và tên học sinh <span class="text-rose-500">*</span></label>
+            <input id="input-name" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-4 py-3 rounded-2xl border-2 border-teal-200 focus:border-[#0D9488] focus:ring-2 focus:ring-teal-100 outline-none font-bold text-slate-800 bg-teal-50/20" />
+          </div>
+          <div>
+            <label for="input-class" class="block text-sm font-extrabold text-teal-800 mb-1.5">🏫 Lớp <span class="text-rose-500">*</span></label>
+            <input id="input-class" type="text" placeholder="VD: 4A1, 4A2, 4A3, 4A4..." class="w-full px-4 py-3 rounded-2xl border-2 border-teal-200 focus:border-[#0D9488] focus:ring-2 focus:ring-teal-100 outline-none font-bold text-slate-800 bg-teal-50/20" />
+          </div>
+        </div>
+
+        <!-- Chọn chế độ luyện tập -->
+        <div class="space-y-4">
+          <div class="text-center text-sm font-black text-slate-700 uppercase tracking-wide">
+            🎯 Chọn chế độ luyện tập
+          </div>
+
+          <!-- Nhóm chính -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" data-mode="all" class="mode-card btn-pop text-left p-4 rounded-2xl border-2 border-[#0D9488] bg-teal-50 ring-2 ring-teal-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-2xl">📚</span>
+                <span id="count-all" class="text-xs font-black bg-[#0D9488] text-white px-2.5 py-0.5 rounded-full">63 câu</span>
+              </div>
+              <div class="font-black text-teal-900">Tất cả (Đề cương + Đúng/Sai)</div>
+              <div class="text-xs font-bold text-teal-700 mt-0.5">Trộn toàn bộ ngân hàng câu hỏi</div>
+            </button>
+
+            <button type="button" data-mode="tf_only" class="mode-card btn-pop text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-orange-400 hover:bg-orange-50/40">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-2xl">✅</span>
+                <span class="text-xs font-black bg-[#F97316] text-white px-2.5 py-0.5 rounded-full">28 câu</span>
+              </div>
+              <div class="font-black text-slate-800">Chỉ dạng Đúng / Sai (28 câu)</div>
+              <div class="text-xs font-bold text-slate-600 mt-0.5">Luyện chuyên sâu 28 phát biểu Đúng/Sai</div>
+            </button>
+          </div>
+
+          <!-- Theo chuyên đề -->
+          <div class="space-y-2">
+            <div class="text-xs font-black text-teal-700 uppercase">📖 Theo chuyên đề</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-mode="topic1" class="mode-card btn-pop text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400">
+                <div class="font-black text-sm text-slate-800">🏛️ Phần 1: Thăng Long – Hà Nội</div>
+                <div class="text-xs font-bold text-slate-500 mt-0.5">Văn Miếu, Đền Hùng + 8 Đ/S</div>
+              </button>
+              <button type="button" data-mode="topic2" class="mode-card btn-pop text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400">
+                <div class="font-black text-sm text-slate-800">⛰️ Phần 2: Bài 5</div>
+                <div class="text-xs font-bold text-slate-500 mt-0.5">Trung du &amp; miền núi phía Bắc</div>
+              </button>
+              <button type="button" data-mode="topic3" class="mode-card btn-pop text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400">
+                <div class="font-black text-sm text-slate-800">🌾 Phần 3: Bài 8</div>
+                <div class="text-xs font-bold text-slate-500 mt-0.5">Thiên nhiên Đồng bằng Bắc Bộ</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Theo dạng bài -->
+          <div class="space-y-2">
+            <div class="text-xs font-black text-orange-600 uppercase">🧩 Theo dạng bài</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-mode="type_mcq" class="mode-card btn-pop px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:border-teal-400">Trắc nghiệm</button>
+              <button type="button" data-mode="type_tf" class="mode-card btn-pop px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:border-teal-400">Đúng / Sai</button>
+              <button type="button" data-mode="type_fill" class="mode-card btn-pop px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:border-teal-400">Điền từ</button>
+              <button type="button" data-mode="type_match" class="mode-card btn-pop px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:border-teal-400">Nối thông tin &amp; Phân loại</button>
+              <button type="button" data-mode="type_short" class="mode-card btn-pop px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs sm:text-sm font-extrabold text-slate-700 hover:border-teal-400">Tự luận ngắn</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center pt-2">
+          <button id="btn-start" type="button" class="btn-pop bg-gradient-to-r from-[#0D9488] to-teal-600 hover:from-teal-700 hover:to-teal-800 text-white font-black text-base sm:text-lg px-10 py-4 rounded-2xl shadow-lg inline-flex items-center gap-2">
+            🚀 Bắt đầu làm bài
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH LÀM BÀI ==================== -->
+    <section id="quiz-screen" class="hidden space-y-5">
+      <!-- Thanh thông tin & điều hướng nhanh -->
+      <div class="bg-white rounded-2xl p-4 border-2 border-teal-100 card-soft space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-extrabold">
+            <span class="bg-teal-50 text-teal-800 px-3 py-1 rounded-xl">👤 <span id="info-name">--</span></span>
+            <span class="bg-orange-50 text-orange-800 px-3 py-1 rounded-xl">🏫 Lớp <span id="info-class">--</span></span>
+            <span class="bg-slate-100 text-slate-700 px-3 py-1 rounded-xl" id="info-mode">--</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-reshuffle" type="button" class="btn-pop text-xs font-extrabold bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#F97316] px-3 py-1.5 rounded-xl">
+              🔀 Làm lại (Đảo câu mới)
+            </button>
+            <button id="btn-home" type="button" class="btn-pop text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl">
+              🏠 Về trang chủ
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini navigator -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500">
+            <span>Nhảy nhanh đến câu hỏi:</span>
+            <span>Xám: Chưa làm • Xanh: Đúng • Đỏ: Sai</span>
+          </div>
+          <div id="mini-nav" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Danh sách câu hỏi -->
+      <div id="questions-container" class="space-y-4"></div>
+
+      <!-- Nút Nộp bài -->
+      <div class="bg-white rounded-3xl p-5 border-2 border-teal-100 card-soft flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-submit" type="button" class="btn-pop bg-gradient-to-r from-[#0D9488] to-teal-600 hover:from-teal-700 hover:to-teal-800 text-white font-black text-base px-8 py-3.5 rounded-2xl shadow-md inline-flex items-center gap-2">
+          ✅ Nộp bài &amp; Xem điểm
+        </button>
+        <button id="btn-reshuffle-bottom" type="button" class="btn-pop bg-[#F97316] hover:bg-orange-600 text-white font-black text-base px-6 py-3.5 rounded-2xl shadow-md inline-flex items-center gap-2">
+          🔀 Làm lại (Đảo câu mới)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH KẾT QUẢ & GỬI GOOGLE SHEETS ==================== -->
+    <section id="summary-screen" class="hidden mt-6 space-y-5">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-[#F97316] card-soft space-y-6">
+        <div class="text-center space-y-2">
+          <div id="sum-emoji" class="text-6xl sm:text-7xl select-none">🏆</div>
+          <h2 id="sum-title" class="text-2xl sm:text-3xl font-black text-[#0D9488]">Xuất sắc lắm!</h2>
+          <p id="sum-subtitle" class="text-sm sm:text-base font-bold text-slate-600"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-teal-50 rounded-2xl p-3 border-2 border-teal-100">
+            <div class="text-[11px] font-black text-teal-600 uppercase">Điểm thang 10</div>
+            <div id="sum-score10" class="text-2xl font-black text-[#0D9488] mt-0.5">0.0</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-200">
+            <div class="text-[11px] font-black text-emerald-600 uppercase">Số câu đúng</div>
+            <div id="sum-correct" class="text-xl font-black text-emerald-700 mt-1">0 / 0</div>
+          </div>
+          <div class="bg-orange-50 rounded-2xl p-3 border-2 border-orange-200">
+            <div class="text-[11px] font-black text-orange-600 uppercase">Thời gian</div>
+            <div id="sum-time" class="text-xl font-black text-[#F97316] mt-1">00:00</div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200">
+            <div class="text-[11px] font-black text-slate-500 uppercase">Lớp</div>
+            <div id="sum-class" class="text-xl font-black text-slate-800 mt-1">--</div>
+          </div>
+        </div>
+
+        <!-- Thống kê từng phần -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm font-extrabold">
+          <div id="stat-p1" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-slate-700">Phần 1: --</div>
+          <div id="stat-p2" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-slate-700">Phần 2: --</div>
+          <div id="stat-p3" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-slate-700">Phần 3: --</div>
+        </div>
+
+        <!-- Trạng thái gửi Google Sheets -->
+        <div id="submit-status-box" class="rounded-2xl p-4 border-2 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div id="submit-status-msg" class="text-sm font-extrabold text-amber-800">
+            ⏳ Đang gửi kết quả lên Google Sheets...
+          </div>
+          <button id="btn-retry-send" type="button" class="hidden btn-pop bg-[#F97316] hover:bg-orange-600 text-white text-xs font-black px-4 py-2 rounded-xl">
+            🔄 Thử gửi lại
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-review" type="button" class="btn-pop bg-teal-100 hover:bg-teal-200 text-teal-800 font-black px-5 py-3 rounded-2xl">
+            👀 Xem lại đáp án
+          </button>
+          <button id="btn-sum-lb" type="button" class="btn-pop bg-orange-100 hover:bg-orange-200 text-[#F97316] font-black px-5 py-3 rounded-2xl">
+            🏆 Bảng xếp hạng
+          </button>
+          <button id="btn-sum-retry" type="button" class="btn-pop bg-gradient-to-r from-[#0D9488] to-teal-600 text-white font-black px-7 py-3 rounded-2xl shadow-md">
+            🔀 Làm lại (Đảo câu mới)
+          </button>
+          <button id="btn-sum-home" type="button" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-700 font-black px-5 py-3 rounded-2xl">
+            🏠 Về trang chủ
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL CÀI ĐẶT GIÁO VIÊN ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-2 border-teal-100 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-[#0D9488]">⚙️ Cài đặt kết nối Google Apps Script</h3>
+        <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
+        Giáo viên dán đường link <b>Web App URL</b> (kết thúc bằng <code class="bg-slate-100 px-1 rounded">/exec</code>) sau khi triển khai Apps Script trên Google Sheets. Link sẽ được lưu tự động trên trình duyệt.
+      </p>
+      <div>
+        <label for="input-script-url" class="block text-xs font-black text-teal-800 uppercase mb-1">Google Apps Script Web App URL</label>
+        <input id="input-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-teal-200 focus:border-[#0D9488] outline-none font-bold text-xs sm:text-sm text-slate-800" />
+      </div>
+      <div id="test-conn-result" class="hidden text-xs font-extrabold px-3 py-2 rounded-xl"></div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button id="btn-test-conn" type="button" class="btn-pop bg-orange-50 hover:bg-orange-100 border-2 border-orange-200 text-[#F97316] px-4 py-2 rounded-xl text-xs font-black">
+          🔌 Kiểm tra kết nối
+        </button>
+        <button id="btn-save-url" type="button" class="btn-pop bg-[#0D9488] hover:bg-teal-700 text-white px-5 py-2 rounded-xl text-xs font-black">
+          💾 Lưu URL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BẢNG XẾP HẠNG ==================== -->
+  <div id="lb-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border-2 border-orange-200 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-lg sm:text-xl font-black text-[#F97316]">🏆 Bảng xếp hạng (Google Sheets)</h3>
+        <button id="btn-close-lb" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+      <div id="lb-content" class="overflow-y-auto flex-1 space-y-2 pr-1">
+        <p class="text-sm font-bold text-slate-500 text-center py-8">Đang tải dữ liệu...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo (không dùng alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-extrabold text-sm max-w-xs"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH GOOGLE APPS SCRIPT
+    // =========================================================================
+    const DEFAULT_SCRIPT_URL = "";
+    const STORAGE_KEY = "lsdl4_gas_url";
+
+    function getScriptUrl() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_SCRIPT_URL.trim();
+    }
+
+    function updateConnectionBadge() {
+      const url = getScriptUrl();
+      const pill = document.getElementById('gs-status-pill');
+      const dot = document.getElementById('gs-status-dot');
+      const txt = document.getElementById('gs-status-text');
+      if (url) {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold border-2 bg-emerald-50 border-emerald-200 text-emerald-800';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        txt.textContent = 'Đã kết nối Google Sheets (URL sẵn sàng)';
+      } else {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold border-2 bg-amber-50 border-amber-200 text-amber-800';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        txt.textContent = 'Chưa dán URL Web App (Bấm ⚙️ Cài đặt GV)';
+      }
+    }
+
+    // =========================================================================
+    // 2. TIỆN ÍCH: FISHER-YATES SHUFFLE (GIỮ "TẤT CẢ" / "CẢ A..." Ở CUỐI), ÂM THANH, CONFETTI
+    // =========================================================================
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function isPinnedOption(text) {
+      const t = text.toLowerCase();
+      return t.includes('tất cả các ý trên') || t.includes('cả a và b') || t.includes('cả a, b, c');
+    }
+
+    function shuffleOptionsKeepPinned(options) {
+      const normal = options.filter((o) => !isPinnedOption(o.text));
+      const pinned = options.filter((o) => isPinnedOption(o.text));
+      return [...shuffleArray(normal), ...pinned];
+    }
+
+    function showToast(msg, ms = 2500) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Web Audio API
+    let soundOn = true;
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = 'sine', delay = 0, vol = 0.09) {
+      if (!soundOn) return;
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, c.currentTime + delay);
+        g.gain.setValueAtTime(vol, c.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(c.currentTime + delay);
+        o.stop(c.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    const sfxClick = () => playTone(520, 0.045, 'sine', 0, 0.05);
+    const sfxCorrect = () => { playTone(523.25, 0.1, 'triangle', 0); playTone(659.25, 0.14, 'triangle', 0.08); };
+    const sfxWrong = () => { playTone(230, 0.15, 'sawtooth', 0, 0.05); playTone(185, 0.18, 'sawtooth', 0.1, 0.05); };
+    const sfxFanfare = () => {
+      playTone(523.25, 0.12, 'triangle', 0);
+      playTone(659.25, 0.12, 'triangle', 0.1);
+      playTone(783.99, 0.12, 'triangle', 0.2);
+      playTone(1046.5, 0.35, 'triangle', 0.32);
+    };
+
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0D9488', '#F97316', '#FBBF24', '#14B8A6', '#F43F5E', '#3B82F6'];
+      const parts = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 180,
+        w: 5 + Math.random() * 6,
+        h: 7 + Math.random() * 7,
+        vy: 2.5 + Math.random() * 4.5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        ph: Math.random() * Math.PI * 2
+      }));
+      let f = 0;
+      (function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p) => {
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          p.y += p.vy;
+          p.x += Math.sin(f / 14 + p.ph) * 1.5;
+        });
+        f++;
+        if (f < 165) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    // =========================================================================
+    // 3. NGÂN HÀNG CÂU HỎI ĐẦY ĐỦ (ĐỀ CƯƠNG + 28 CÂU ĐÚNG/SAI)
+    // =========================================================================
+    const QUESTION_BANK = [
+      // ==================== PHẦN 1: THĂNG LONG – HÀ NỘI, VĂN MIẾU & ĐỀN HÙNG ====================
+      {
+        id: 'p1_q1', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'checkbox',
+        question: 'Chọn những sự kiện lịch sử gắn với Thăng Long – Hà Nội:',
+        options: [
+          { text: 'Năm 1010, Lý Thái Tổ dời đô từ Hoa Lư về thành Đại La và đổi tên là Thăng Long.', isCorrect: true },
+          { text: 'Lễ giỗ Tổ Hùng Vương hàng năm.', isCorrect: false },
+          { text: 'Chiến thắng Bạch Đằng năm 938 do Ngô Quyền lãnh đạo.', isCorrect: false },
+          { text: 'Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình.', isCorrect: true },
+          { text: 'Chiến thắng Điện Biên Phủ năm 1954.', isCorrect: false },
+          { text: 'Chiến thắng lịch sử “Điện Biên Phủ trên không” năm 1972.', isCorrect: true },
+          { text: 'Tổng đốc Hoàng Diệu đã chỉ huy quân dân bảo vệ thành trước cuộc tấn công của Pháp năm 1882.', isCorrect: true }
+        ],
+        explanation: 'Có 4 sự kiện gắn với Thăng Long – Hà Nội: dời đô 1010, Tuyên ngôn Độc lập tại Ba Đình, Điện Biên Phủ trên không 1972 và Tổng đốc Hoàng Diệu năm 1882.'
+      },
+      {
+        id: 'p1_q2', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'fill_typing',
+        question: 'Điền từ thích hợp vào chỗ trống:',
+        parts: ['Hằng năm, Lễ giỗ Tổ Hùng Vương được tổ chức vào ngày ', { answer: '10', placeholder: 'ngày' }, ' tháng ', { answer: '3', placeholder: 'tháng' }, ' Âm lịch để tưởng nhớ công lao dựng nước của các Vua Hùng.'],
+        explanation: 'Lễ giỗ Tổ Hùng Vương được tổ chức vào ngày 10 tháng 3 Âm lịch.'
+      },
+      {
+        id: 'p1_q3', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'mcq',
+        question: 'Năm 1010, vua Lý Công Uẩn quyết định dời đô từ Hoa Lư về thành Đại La và đổi tên thành là gì?',
+        options: [
+          { text: 'Thăng Long.', isCorrect: true },
+          { text: 'Phú Xuân.', isCorrect: false },
+          { text: 'Đông Đô.', isCorrect: false },
+          { text: 'Đông Kinh.', isCorrect: false }
+        ],
+        explanation: 'Năm 1010, vua Lý Công Uẩn dời đô về Đại La và đổi tên là Thăng Long.'
+      },
+      {
+        id: 'p1_q4', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'match',
+        question: 'Nối thông tin ở cột A với thông tin phù hợp ở cột B:',
+        pairs: [
+          { id: '1', left: 'Văn Miếu', right: 'Nơi thờ Khổng Tử và các bậc hiền tài' },
+          { id: '2', left: 'Quốc Tử Giám', right: 'Trường đại học đầu tiên của nước ta' },
+          { id: '3', left: 'Đền Hùng', right: 'Nơi thờ các Vua Hùng' },
+          { id: '4', left: 'Nhà bia Tiến sĩ', right: 'Nơi khắc tên những người đã đỗ Tiến sĩ thời Hậu Lê và thời Mạc' }
+        ],
+        explanation: '1–c, 2–b, 3–d, 4–a theo đúng chức năng từng di tích.'
+      },
+      {
+        id: 'p1_q5', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'mcq',
+        question: 'Văn Miếu – Quốc Tử Giám có ý nghĩa gì đối với lịch sử và văn hóa dân tộc?',
+        options: [
+          { text: 'Là nơi ghi dấu truyền thống hiếu học, tôn sư trọng đạo và coi trọng nhân tài của dân tộc.', isCorrect: true },
+          { text: 'Là nơi tổ chức các hoạt động buôn bán lớn nhất nước ta.', isCorrect: false },
+          { text: 'Là nơi ở và làm việc của các vị vua thời Lý.', isCorrect: false },
+          { text: 'Là nơi tổ chức lễ hội tưởng nhớ các Vua Hùng.', isCorrect: false }
+        ],
+        explanation: 'Văn Miếu – Quốc Tử Giám biểu trưng cho truyền thống hiếu học, tôn sư trọng đạo và coi trọng nhân tài.'
+      },
+      {
+        id: 'p1_q6', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'short',
+        question: 'Nêu 4 việc em có thể làm để giữ gìn các giá trị truyền thống và xây dựng Thủ đô Hà Nội ngày một phát triển hơn.',
+        keywords: ['lịch sử', 'cư xử', 'thân thiện', 'văn minh', 'thanh lịch', 'học tập', 'giới thiệu', 'tuyên truyền', 'văn hóa', 'du lịch'],
+        sample: 'Tìm hiểu lịch sử Hà Nội; Cư xử thân thiện, văn minh, thanh lịch; Cố gắng học tập; Giới thiệu văn hóa, điểm du lịch Hà Nội.'
+      },
+      // 8 câu Đúng / Sai Phần 1
+      { id: 'p1_tf1', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Năm 1010, vua Lý Thái Tổ (Lý Công Uẩn) quyết định dời đô từ Hoa Lư về thành Đại La và đổi tên là Thăng Long.', answer: 'Đ', explanation: 'Chính xác! Đây là sự kiện lịch sử quan trọng năm 1010.' },
+      { id: 'p1_tf2', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Lễ giỗ Tổ Hùng Vương hằng năm được tổ chức vào ngày 10 tháng 3 Âm lịch để tưởng nhớ công lao dựng nước của các Vua Hùng.', answer: 'Đ', explanation: 'Chính xác! Ngày 10/3 Âm lịch là Quốc giỗ.' },
+      { id: 'p1_tf3', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Chiến thắng Điện Biên Phủ năm 1954 là sự kiện lịch sử gắn liền với Thăng Long – Hà Nội.', answer: 'S', explanation: 'Gắn với Điện Biên; sự kiện tại Hà Nội là “Điện Biên Phủ trên không” năm 1972.' },
+      { id: 'p1_tf4', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Năm 1882, Tổng đốc Hoàng Diệu đã chỉ huy quân dân bảo vệ thành Hà Nội trước cuộc tấn công của thực dân Pháp.', answer: 'Đ', explanation: 'Chính xác! Tổng đốc Hoàng Diệu đã anh dũng bảo vệ thành Hà Nội năm 1882.' },
+      { id: 'p1_tf5', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Văn Miếu là trường đại học đầu tiên của nước ta, còn Quốc Tử Giám là nơi thờ Khổng Tử và các bậc hiền tài.', answer: 'S', explanation: 'Văn Miếu thờ Khổng Tử và các bậc hiền tài; Quốc Tử Giám là trường đại học đầu tiên.' },
+      { id: 'p1_tf6', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Nhà bia Tiến sĩ là nơi khắc tên những người đã đỗ Tiến sĩ thời Hậu Lê và thời Mạc.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p1_tf7', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Văn Miếu – Quốc Tử Giám là nơi ghi dấu truyền thống hiếu học, tôn sư trọng đạo và coi trọng nhân tài của dân tộc.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p1_tf8', topic: 1, topicLabel: 'Phần 1: Thăng Long – HN', type: 'tf', question: 'Đền Hùng là nơi tổ chức các hoạt động buôn bán lớn nhất nước ta.', answer: 'S', explanation: 'Đền Hùng là nơi thờ các Vua Hùng.' },
+
+      // ==================== PHẦN 2: BÀI 5 – TRUNG DU & MIỀN NÚI PHÍA BẮC ====================
+      {
+        id: 'p2_q1', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Phân bố dân cư ở vùng Trung du và miền núi phía Bắc có đặc điểm nào?',
+        options: [
+          { text: 'Không đồng đều giữa các tỉnh, các khu vực.', isCorrect: true },
+          { text: 'Đồng đều giữa các tỉnh, các khu vực.', isCorrect: false },
+          { text: 'Mật độ dân số ở mức rất cao.', isCorrect: false },
+          { text: 'Khu vực miền núi có mật độ dân số cao hơn khu vực trung du.', isCorrect: false }
+        ],
+        explanation: 'Dân cư phân bố không đồng đều giữa các tỉnh và giữa khu vực trung du với miền núi.'
+      },
+      {
+        id: 'p2_q2', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Các dân tộc chủ yếu sinh sống ở vùng Trung du và miền núi phía Bắc là:',
+        options: [
+          { text: 'Mường, Thái, Dao, Mông, Tày, Nùng, Kinh,...', isCorrect: true },
+          { text: 'Kinh, Hà Nhì, Dao, Mông, Chăm,...', isCorrect: false },
+          { text: 'Hoa, Kinh, Mường, Thái, Khơ-me,...', isCorrect: false },
+          { text: 'Gia Rai, Xơ đăng, Mạ, Ê-đê, Ba Na,...', isCorrect: false }
+        ],
+        explanation: 'Vùng có nhiều dân tộc anh em cùng sinh sống như Mường, Thái, Dao, Mông, Tày, Nùng, Kinh,...'
+      },
+      {
+        id: 'p2_q3', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Ruộng bậc thang thường được làm ở đâu?',
+        options: [
+          { text: 'Sườn núi.', isCorrect: true },
+          { text: 'Đỉnh núi.', isCorrect: false },
+          { text: 'Chân núi.', isCorrect: false },
+          { text: 'Trong thung lũng.', isCorrect: false }
+        ],
+        explanation: 'Ruộng bậc thang được làm dọc theo sườn núi.'
+      },
+      {
+        id: 'p2_q4', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Ruộng bậc thang KHÔNG có vai trò nào sau đây?',
+        options: [
+          { text: 'Giúp giao thông thuận tiện hơn.', isCorrect: true },
+          { text: 'Hạn chế tình trạng phá rừng làm nương rẫy.', isCorrect: false },
+          { text: 'Đảm bảo lương thực cho người dân.', isCorrect: false },
+          { text: 'Thúc đẩy hoạt động du lịch của vùng.', isCorrect: false }
+        ],
+        explanation: 'Ruộng bậc thang không có vai trò giúp giao thông thuận tiện hơn.'
+      },
+      {
+        id: 'p2_q5', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Ruộng bậc thang nổi tiếng ở tỉnh Yên Bái là:',
+        options: [
+          { text: 'Mù Cang Chải.', isCorrect: true },
+          { text: 'Hoàng Su Phì.', isCorrect: false },
+          { text: 'Sa Pa.', isCorrect: false },
+          { text: 'Y Tý.', isCorrect: false }
+        ],
+        explanation: 'Mù Cang Chải là ruộng bậc thang nổi tiếng ở tỉnh Yên Bái.'
+      },
+      {
+        id: 'p2_q6', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Vùng Trung du và miền núi phía Bắc nổi tiếng với loại khoáng sản nào?',
+        options: [
+          { text: 'Than đá, quặng sắt, a-pa-tít.', isCorrect: true },
+          { text: 'Than đá, bô-xít.', isCorrect: false },
+          { text: 'Dầu mỏ, khí đốt.', isCorrect: false },
+          { text: 'Đá vôi, cao lanh.', isCorrect: false }
+        ],
+        explanation: 'Khoáng sản nổi tiếng là than đá, quặng sắt, a-pa-tít.'
+      },
+      {
+        id: 'p2_q7', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Tỉnh nào có mỏ than lớn nhất Việt Nam?',
+        options: [
+          { text: 'Quảng Ninh.', isCorrect: true },
+          { text: 'Yên Bái.', isCorrect: false },
+          { text: 'Thái Nguyên.', isCorrect: false },
+          { text: 'Hòa Bình.', isCorrect: false }
+        ],
+        explanation: 'Quảng Ninh có mỏ than lớn nhất Việt Nam.'
+      },
+      {
+        id: 'p2_q8', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Loại khoáng sản được khai thác nhiều nhất để xuất khẩu và sử dụng trong nước?',
+        options: [
+          { text: 'Than đá.', isCorrect: true },
+          { text: 'Quặng thiếc.', isCorrect: false },
+          { text: 'Đá vôi.', isCorrect: false },
+          { text: 'Vàng.', isCorrect: false }
+        ],
+        explanation: 'Than đá được khai thác nhiều nhất.'
+      },
+      {
+        id: 'p2_q9', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Lợi ích của việc khai thác khoáng sản là gì?',
+        options: [
+          { text: 'Phát triển kinh tế địa phương.', isCorrect: false },
+          { text: 'Tạo công ăn việc làm.', isCorrect: false },
+          { text: 'Tăng nguồn thu ngân sách nhà nước.', isCorrect: false },
+          { text: 'Tất cả các ý trên.', isCorrect: true }
+        ],
+        explanation: 'Khai thác khoáng sản mang lại cả 3 lợi ích trên.'
+      },
+      {
+        id: 'p2_q10', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Hậu quả của việc khai thác khoáng sản không hợp lí là gì?',
+        options: [
+          { text: 'Gây ô nhiễm môi trường.', isCorrect: false },
+          { text: 'Làm cạn kiệt tài nguyên.', isCorrect: false },
+          { text: 'Làm mất cân bằng hệ sinh thái.', isCorrect: false },
+          { text: 'Tất cả các ý trên.', isCorrect: true }
+        ],
+        explanation: 'Khai thác không hợp lí gây ra cả 3 hậu quả trên.'
+      },
+      {
+        id: 'p2_q11', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Điều kiện thuận lợi xây dựng nhà máy thủy điện ở vùng Trung du và miền núi phía Bắc là:',
+        options: [
+          { text: 'Nhiều sông suối có độ dốc lớn, nguồn nước dồi dào.', isCorrect: true },
+          { text: 'Địa hình bằng phẳng.', isCorrect: false },
+          { text: 'Có nhiều khoáng sản.', isCorrect: false },
+          { text: 'Đất phù sa màu mỡ.', isCorrect: false }
+        ],
+        explanation: 'Sông suối nhiều, độ dốc lớn và nước dồi dào rất thuận lợi xây thủy điện.'
+      },
+      {
+        id: 'p2_q12', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Công trình thủy điện lớn nhất ở miền núi phía Bắc là:',
+        options: [
+          { text: 'Nhà máy thủy điện Sơn La.', isCorrect: true },
+          { text: 'Nhà máy thủy điện Hòa Bình.', isCorrect: false },
+          { text: 'Nhà máy thủy điện Lai Châu.', isCorrect: false },
+          { text: 'Nhà máy thủy điện Thác Bà.', isCorrect: false }
+        ],
+        explanation: 'Nhà máy thủy điện Sơn La là công trình lớn nhất ở miền núi phía Bắc.'
+      },
+      {
+        id: 'p2_q13', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Lợi ích của việc xây dựng nhà máy thủy điện là gì?',
+        options: [
+          { text: 'Cung cấp điện cho sản xuất và sinh hoạt.', isCorrect: false },
+          { text: 'Cải thiện giao thông đường thủy.', isCorrect: false },
+          { text: 'Điều tiết lũ, cung cấp nước tưới tiêu.', isCorrect: false },
+          { text: 'Tất cả các ý trên.', isCorrect: true }
+        ],
+        explanation: 'Thủy điện đem lại cả 3 lợi ích trên.'
+      },
+      {
+        id: 'p2_q14', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'mcq',
+        question: 'Nhà máy Thủy điện Hòa Bình nằm trên sông nào?',
+        options: [
+          { text: 'Sông Đà.', isCorrect: true },
+          { text: 'Sông Hồng.', isCorrect: false },
+          { text: 'Sông Cầu.', isCorrect: false },
+          { text: 'Sông Lô.', isCorrect: false }
+        ],
+        explanation: 'Nhà máy Thủy điện Hòa Bình nằm trên sông Đà.'
+      },
+      {
+        id: 'p2_fill1', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'fill_bank',
+        question: 'Chọn từ trong ngân hàng từ để điền vào chỗ trống:',
+        bank: ['tập quán sinh hoạt', 'đa dạng', 'rộng', 'thưa thớt', 'không đồng đều', 'trung du', 'miền núi'],
+        parts: [
+          'Vùng Trung du và miền núi phía Bắc là nơi sinh sống của nhiều dân tộc. Mỗi dân tộc có tiếng nói, ',
+          { answer: 'tập quán sinh hoạt' },
+          ' và trang phục truyền thống riêng, tạo nên sự ',
+          { answer: 'đa dạng' },
+          ' về văn hoá của vùng. Vùng có diện tích ',
+          { answer: 'rộng' },
+          ' nhưng ít dân nên là vùng dân cư ',
+          { answer: 'thưa thớt' },
+          '. Dân cư phân bố ',
+          { answer: 'không đồng đều' },
+          ' giữa các tỉnh, giữa khu vực ',
+          { answer: 'trung du' },
+          ' và khu vực ',
+          { answer: 'miền núi' },
+          '.'
+        ],
+        explanation: 'Thứ tự: tập quán sinh hoạt, đa dạng, rộng, thưa thớt, không đồng đều, trung du, miền núi.'
+      },
+      {
+        id: 'p2_s1', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'short',
+        question: 'Nêu một số biện pháp khai thác khoáng sản không gây hại đến môi trường.',
+        keywords: ['hợp lí', 'tiết kiệm', 'xử lí chất thải', 'chất thải', 'trồng cây', 'phục hồi rừng', 'cảnh quan'],
+        sample: 'Khai thác hợp lí, không bừa bãi; sử dụng tiết kiệm; xử lí chất thải đúng quy định; trồng cây, phục hồi rừng và cảnh quan sau khai thác.'
+      },
+      {
+        id: 'p2_s2', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'short',
+        question: 'Em sẽ làm gì để bảo vệ các con sông ở miền núi phía Bắc?',
+        keywords: ['không vứt rác', 'vứt rác', 'dọn vệ sinh', 'trồng cây', 'tuyên truyền', 'không xả nước thải', 'nước thải', 'xói mòn'],
+        sample: 'Không vứt rác xuống sông suối; dọn vệ sinh bờ sông; trồng cây xanh ven sông chống xói mòn; tuyên truyền bảo vệ nguồn nước; không xả nước thải độc hại.'
+      },
+      // 10 câu Đúng / Sai Phần 2
+      { id: 'p2_tf1', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Dân cư ở vùng Trung du và miền núi phía Bắc phân bố đồng đều giữa các tỉnh và các khu vực.', answer: 'S', explanation: 'Dân cư phân bố KHÔNG đồng đều giữa các tỉnh và khu vực.' },
+      { id: 'p2_tf2', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Vùng Trung du và miền núi phía Bắc có diện tích rộng nhưng ít dân nên đây là vùng dân cư thưa thớt.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf3', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Ruộng bậc thang thường được làm ở sườn núi và giúp hạn chế tình trạng phá rừng làm nương rẫy.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf4', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Ruộng bậc thang giúp giao thông ở vùng núi trở nên thuận tiện hơn.', answer: 'S', explanation: 'Ruộng bậc thang không có vai trò giúp giao thông thuận tiện hơn.' },
+      { id: 'p2_tf5', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Mù Cang Chải là khu vực có ruộng bậc thang nổi tiếng thuộc tỉnh Yên Bái.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf6', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Vùng Trung du và miền núi phía Bắc nổi tiếng với các loại khoáng sản như than đá, quặng sắt, a-pa-tít.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf7', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Tỉnh Quảng Ninh là nơi có mỏ than lớn nhất Việt Nam.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf8', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Khai thác khoáng sản không hợp lí có thể gây ô nhiễm môi trường, cạn kiệt tài nguyên và mất cân bằng hệ sinh thái.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p2_tf9', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Nhà máy thủy điện lớn nhất ở miền núi phía Bắc là Nhà máy thủy điện Hòa Bình.', answer: 'S', explanation: 'Nhà máy thủy điện lớn nhất là Sơn La.' },
+      { id: 'p2_tf10', topic: 2, topicLabel: 'Phần 2: Bài 5', type: 'tf', question: 'Nhà máy thủy điện Hòa Bình được xây dựng trên sông Đà.', answer: 'Đ', explanation: 'Chính xác!' },
+
+      // ==================== PHẦN 3: BÀI 8 – THIÊN NHIÊN VÙNG ĐỒNG BẰNG BẮC BỘ ====================
+      {
+        id: 'p3_q1', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Đồng bằng Bắc Bộ giáp với những vùng nào?',
+        options: [
+          { text: 'Trung du và miền núi phía Bắc, Duyên hải miền Trung và vịnh Bắc Bộ.', isCorrect: true },
+          { text: 'Duyên hải miền Trung, vùng Trung du và miền núi phía Bắc.', isCorrect: false },
+          { text: 'Duyên hải miền Trung và Tây Nguyên.', isCorrect: false },
+          { text: 'Vịnh Bắc Bộ và Nam Bộ.', isCorrect: false }
+        ],
+        explanation: 'Giáp Trung du và miền núi phía Bắc, Duyên hải miền Trung và vịnh Bắc Bộ.'
+      },
+      {
+        id: 'p3_q2', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Độ cao của Đồng bằng Bắc Bộ là:',
+        options: [
+          { text: 'Dưới 200m.', isCorrect: true },
+          { text: 'Từ 200m đến 300m.', isCorrect: false },
+          { text: 'Từ 300m đến 500m.', isCorrect: false },
+          { text: 'Trên 500m.', isCorrect: false }
+        ],
+        explanation: 'Đồng bằng Bắc Bộ có độ cao dưới 200m.'
+      },
+      {
+        id: 'p3_q3', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Ý nào KHÔNG đúng về đặc điểm địa hình của Đồng bằng Bắc Bộ?',
+        options: [
+          { text: 'Có vùng đồi thấp, với dạng hình như bát úp.', isCorrect: true },
+          { text: 'Tương đối bằng phẳng.', isCorrect: false },
+          { text: 'Có dạng hình tam giác.', isCorrect: false },
+          { text: 'Hiện nay vẫn tiếp tục mở rộng về phía biển.', isCorrect: false }
+        ],
+        explanation: 'Vùng đồi thấp hình bát úp là đặc điểm của Trung du phía Bắc.'
+      },
+      {
+        id: 'p3_q4', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Phù sa của những con sông nào bồi đắp nên Đồng bằng Bắc Bộ?',
+        options: [
+          { text: 'Sông Hồng và sông Thái Bình.', isCorrect: true },
+          { text: 'Sông Hồng và sông Lô.', isCorrect: false },
+          { text: 'Sông Đuống và sông Hồng.', isCorrect: false },
+          { text: 'Sông Thái Bình và sông Đuống.', isCorrect: false }
+        ],
+        explanation: 'Được bồi đắp bởi sông Hồng và sông Thái Bình.'
+      },
+      {
+        id: 'p3_q5', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Đặc điểm sông ngòi ở vùng Đồng bằng Bắc Bộ là:',
+        options: [
+          { text: 'Hệ thống sông có nhiều nhánh, cung cấp cho vùng lượng nước và phù sa lớn.', isCorrect: true },
+          { text: 'Ít sông, sông có nhiều thác ghềnh và nước chảy mạnh.', isCorrect: false },
+          { text: 'Ít sông, sông có nhiều phù sa và nước chảy chậm.', isCorrect: false },
+          { text: 'Sông ít nước và thường khô cạn.', isCorrect: false }
+        ],
+        explanation: 'Sông ngòi ở ĐBBB có nhiều nhánh, cung cấp nhiều nước và phù sa.'
+      },
+      {
+        id: 'p3_q6', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Đồng bằng Bắc Bộ thường ngập lụt vào thời gian nào?',
+        options: [
+          { text: 'Mùa hạ.', isCorrect: true },
+          { text: 'Mùa xuân.', isCorrect: false },
+          { text: 'Mùa thu.', isCorrect: false },
+          { text: 'Mùa đông.', isCorrect: false }
+        ],
+        explanation: 'Thường ngập lụt vào mùa hạ do mưa nhiều.'
+      },
+      {
+        id: 'p3_q7', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Người dân đắp đê dọc hai bên bờ sông chủ yếu để làm gì?',
+        options: [
+          { text: 'Ngăn lũ lụt.', isCorrect: true },
+          { text: 'Tưới tiêu.', isCorrect: false },
+          { text: 'Làm đường giao thông.', isCorrect: false },
+          { text: 'Tạo chỗ vui chơi.', isCorrect: false }
+        ],
+        explanation: 'Đắp đê ven sông giúp ngăn lũ lụt.'
+      },
+      {
+        id: 'p3_q8', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Đặc điểm khí hậu ở vùng Đồng bằng Bắc Bộ là:',
+        options: [
+          { text: 'Có khí hậu nhiệt đới gió mùa.', isCorrect: true },
+          { text: 'Mùa hạ nóng và ít mưa.', isCorrect: false },
+          { text: 'Mùa đông lạnh và mưa nhiều.', isCorrect: false },
+          { text: 'Có hai mùa mưa và mùa khô rõ rệt.', isCorrect: false }
+        ],
+        explanation: 'ĐBBB có khí hậu nhiệt đới gió mùa.'
+      },
+      {
+        id: 'p3_q9', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'mcq',
+        question: 'Hoạt động sản xuất nào KHÔNG phát triển ở Đồng bằng Bắc Bộ?',
+        options: [
+          { text: 'Khai thác dầu mỏ, khí tự nhiên.', isCorrect: true },
+          { text: 'Trồng lúa nước, rau màu, cây ăn quả...', isCorrect: false },
+          { text: 'Chăn nuôi gia súc: trâu, bò, dê,...', isCorrect: false },
+          { text: 'Nuôi trồng thủy sản.', isCorrect: false }
+        ],
+        explanation: 'Khai thác dầu mỏ, khí tự nhiên không phát triển ở ĐBBB.'
+      },
+      {
+        id: 'p3_fill1', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'fill_bank',
+        question: 'Chọn từ trong ngân hàng từ để điền vào chỗ trống:',
+        bank: ['nguồn nước', 'tài nguyên thiên nhiên', 'biến đổi khí hậu', 'đô thị hóa'],
+        parts: [
+          'Thiên nhiên ở vùng Đồng bằng Bắc Bộ đang có một số vấn đề cần quan tâm là: ô nhiễm môi trường đất, nước và không khí; ',
+          { answer: 'nguồn nước' },
+          ' bị ô nhiễm; ',
+          { answer: 'tài nguyên thiên nhiên' },
+          ' bị suy giảm; một số loài sinh vật có nguy cơ suy giảm số lượng. Hiện nay, thiên nhiên của vùng còn bị gia tăng tác động tiêu cực do ',
+          { answer: 'biến đổi khí hậu' },
+          ', hoạt động sản xuất, sinh hoạt của con người, quá trình ',
+          { answer: 'đô thị hóa' },
+          ' và việc khai thác tài nguyên chưa hợp lí.'
+        ],
+        explanation: 'Thứ tự: nguồn nước, tài nguyên thiên nhiên, biến đổi khí hậu, đô thị hóa.'
+      },
+      {
+        id: 'p3_cls1', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'classify',
+        question: 'Phân loại 6 ý sau vào đúng cột "Thuận lợi" hoặc "Khó khăn" của Đồng bằng Bắc Bộ:',
+        items: [
+          { text: 'Vị trí địa lí thuận lợi giao lưu, trao đổi hàng hóa', category: 'Thuận lợi' },
+          { text: 'Mùa đông nhiệt độ hạ thấp ảnh hưởng sức khỏe, cây trồng, vật nuôi', category: 'Khó khăn' },
+          { text: 'Địa hình bằng phẳng thuận lợi giao thông, xây dựng, nông nghiệp', category: 'Thuận lợi' },
+          { text: 'Mùa hạ mưa nhiều, gây ngập lụt', category: 'Khó khăn' },
+          { text: 'Hệ thống sông ngòi dày đặc cung cấp nước và phù sa', category: 'Thuận lợi' },
+          { text: 'Sông có thể gây lũ lụt, ngập úng vào mùa mưa', category: 'Khó khăn' }
+        ],
+        explanation: '3 thuận lợi về vị trí, địa hình, sông ngòi; 3 khó khăn về mùa đông lạnh và mùa hạ ngập lụt.'
+      },
+      {
+        id: 'p3_s1', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'short',
+        question: 'Nêu một số biện pháp bảo vệ thiên nhiên ở vùng Đồng bằng Bắc Bộ.',
+        keywords: ['không vứt rác', 'phân loại rác', 'xử lí nước thải', 'trồng cây', 'tiết kiệm tài nguyên', 'bảo vệ động vật', 'tuyên truyền'],
+        sample: 'Không vứt rác bừa bãi; thu gom, phân loại rác; xử lí nước thải; trồng và bảo vệ cây xanh; tiết kiệm tài nguyên; bảo vệ động thực vật; tuyên truyền bảo vệ môi trường.'
+      },
+      // 10 câu Đúng / Sai Phần 3
+      { id: 'p3_tf1', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Đồng bằng Bắc Bộ là đồng bằng có diện tích lớn nhất nước ta.', answer: 'S', explanation: 'Đồng bằng lớn nhất nước ta là Đồng bằng sông Cửu Long.' },
+      { id: 'p3_tf2', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Sông ở Đồng bằng Bắc Bộ thường chảy xiết, có vai trò để làm thủy điện.', answer: 'S', explanation: 'Sông ở ĐBBB chảy chậm, nhiều phù sa, không chảy xiết.' },
+      { id: 'p3_tf3', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Đồng bằng Bắc Bộ có ít sông ngòi.', answer: 'S', explanation: 'ĐBBB có mạng lưới sông ngòi dày đặc.' },
+      { id: 'p3_tf4', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Đắp đê là biện pháp hiệu quả để ngăn lũ lụt ở Đồng bằng Bắc Bộ.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p3_tf5', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Sinh vật tự nhiên của vùng Đồng bằng Bắc Bộ rất hiếm.', answer: 'S', explanation: 'Không đúng (chịu tác động lớn của con người).' },
+      { id: 'p3_tf6', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Sinh vật tự nhiên của vùng Đồng bằng Bắc Bộ chịu tác động lớn của con người.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p3_tf7', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Vùng Đồng bằng Bắc Bộ có độ cao dưới 200 m và tiếp tục mở rộng về phía biển.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p3_tf8', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Đồng bằng Bắc Bộ được bồi đắp bởi phù sa của sông Hồng và sông Thái Bình.', answer: 'Đ', explanation: 'Chính xác!' },
+      { id: 'p3_tf9', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Đồng bằng Bắc Bộ thường bị ngập lụt vào mùa đông do mưa nhiều.', answer: 'S', explanation: 'Thường ngập lụt vào mùa hạ.' },
+      { id: 'p3_tf10', topic: 3, topicLabel: 'Phần 3: Bài 8', type: 'tf', question: 'Khai thác dầu mỏ, khí tự nhiên là hoạt động sản xuất không phát triển ở vùng Đồng bằng Bắc Bộ.', answer: 'Đ', explanation: 'Chính xác!' }
+    ];
+
+    document.getElementById('count-all').textContent = `${QUESTION_BANK.length} câu`;
+
+    const MODE_NAMES = {
+      all: 'Tất cả (Đề cương + Đúng/Sai)',
+      tf_only: 'Chỉ dạng Đúng / Sai (28 câu)',
+      topic1: 'Phần 1: Thăng Long – Hà Nội',
+      topic2: 'Phần 2: Bài 5 – Trung du & miền núi phía Bắc',
+      topic3: 'Phần 3: Bài 8 – Đồng bằng Bắc Bộ',
+      type_mcq: 'Dạng Trắc nghiệm',
+      type_tf: 'Dạng Đúng / Sai',
+      type_fill: 'Dạng Điền từ',
+      type_match: 'Dạng Nối & Phân loại',
+      type_short: 'Dạng Tự luận ngắn'
+    };
+
+    // =========================================================================
+    // 4. TRẠNG THÁI & LOGIC ĐẢO ĐỀ
+    // =========================================================================
+    let state = {
+      name: '',
+      className: '',
+      mode: 'all',
+      questions: [],
+      answers: {},
+      checked: {},
+      selectedLeft: {},
+      activeBlank: null,
+      submitted: false,
+      elapsedSec: 0,
+      timerId: null,
+      lastPayload: null
+    };
+
+    function filterQuestionsByMode(mode) {
+      if (mode === 'all') return [...QUESTION_BANK];
+      if (mode === 'tf_only' || mode === 'type_tf') return QUESTION_BANK.filter((q) => q.type === 'tf');
+      if (mode === 'topic1') return QUESTION_BANK.filter((q) => q.topic === 1);
+      if (mode === 'topic2') return QUESTION_BANK.filter((q) => q.topic === 2);
+      if (mode === 'topic3') return QUESTION_BANK.filter((q) => q.topic === 3);
+      if (mode === 'type_mcq') return QUESTION_BANK.filter((q) => q.type === 'mcq' || q.type === 'checkbox');
+      if (mode === 'type_fill') return QUESTION_BANK.filter((q) => q.type === 'fill_typing' || q.type === 'fill_bank');
+      if (mode === 'type_match') return QUESTION_BANK.filter((q) => q.type === 'match' || q.type === 'classify');
+      if (mode === 'type_short') return QUESTION_BANK.filter((q) => q.type === 'short');
+      return [...QUESTION_BANK];
+    }
+
+    function buildSession() {
+      const pool = filterQuestionsByMode(state.mode);
+      state.questions = shuffleArray(pool).map((q) => {
+        const c = JSON.parse(JSON.stringify(q));
+        if (c.type === 'mcq' || c.type === 'checkbox') {
+          c.options = shuffleOptionsKeepPinned(c.options);
+        } else if (c.type === 'fill_bank') {
+          c.bank = shuffleArray(c.bank);
+        } else if (c.type === 'match') {
+          c.rightItems = shuffleArray(c.pairs.map((p) => ({ pairId: p.id, text: p.right })));
+        } else if (c.type === 'classify') {
+          c.items = shuffleArray(c.items);
+        }
+        return c;
+      });
+
+      state.answers = {};
+      state.checked = {};
+      state.selectedLeft = {};
+      state.activeBlank = null;
+      state.submitted = false;
+      state.elapsedSec = 0;
+
+      state.questions.forEach((q) => {
+        if (q.type === 'checkbox') state.answers[q.id] = [];
+        else if (q.type === 'mcq' || q.type === 'tf') state.answers[q.id] = null;
+        else if (q.type === 'fill_typing' || q.type === 'fill_bank') {
+          state.answers[q.id] = Array(q.parts.filter((p) => typeof p === 'object').length).fill('');
+        } else if (q.type === 'match' || q.type === 'classify') state.answers[q.id] = {};
+        else if (q.type === 'short') state.answers[q.id] = '';
+      });
+    }
+
+    function evaluateQ(q) {
+      const ans = state.answers[q.id];
+      if (q.type === 'mcq') return ans !== null && Boolean(q.options[ans] && q.options[ans].isCorrect);
+      if (q.type === 'tf') return ans === q.answer;
+      if (q.type === 'checkbox') {
+        if (!Array.isArray(ans) || !ans.length) return false;
+        const okIdxs = q.options.map((o, i) => (o.isCorrect ? i : -1)).filter((i) => i !== -1);
+        return ans.length === okIdxs.length && okIdxs.every((i) => ans.includes(i));
+      }
+      if (q.type === 'fill_typing') {
+        const exps = q.parts.filter((p) => typeof p === 'object').map((p) => p.answer.trim().toLowerCase());
+        return exps.every((e, i) => (ans[i] || '').trim().toLowerCase() === e);
+      }
+      if (q.type === 'fill_bank') {
+        const exps = q.parts.filter((p) => typeof p === 'object').map((p) => p.answer);
+        return exps.every((e, i) => ans[i] === e);
+      }
+      if (q.type === 'match') return q.pairs.every((p) => ans[p.id] === p.id);
+      if (q.type === 'classify') return q.items.every((it, i) => ans[i] === it.category);
+      if (q.type === 'short') {
+        const t = (ans || '').toLowerCase();
+        return q.keywords.filter((k) => t.includes(k.toLowerCase())).length >= 2;
+      }
+      return false;
+    }
+
+    function isAnsweredQ(q) {
+      const ans = state.answers[q.id];
+      if (q.type === 'mcq' || q.type === 'tf') return ans !== null;
+      if (q.type === 'checkbox') return ans.length > 0;
+      if (q.type === 'fill_typing' || q.type === 'fill_bank') return ans.every((v) => v && v.trim() !== '');
+      if (q.type === 'match') return Object.keys(ans).length === q.pairs.length;
+      if (q.type === 'classify') return Object.keys(ans).length === q.items.length;
+      if (q.type === 'short') return (ans || '').trim().length >= 5;
+      return false;
+    }
+
+    function updateProgressAndNav() {
+      const total = state.questions.length;
+      const answeredCount = state.questions.filter((q) => isAnsweredQ(q)).length;
+      const correctCount = state.questions.filter((q) => (state.checked[q.id] || state.submitted) && evaluateQ(q)).length;
+      const score10 = total ? ((correctCount / total) * 10).toFixed(1) : '0.0';
+
+      document.getElementById('progress-bar').style.width = `${total ? Math.round((answeredCount / total) * 100) : 0}%`;
+      document.getElementById('score-badge').textContent = `⭐ ${score10} / 10`;
+
+      document.getElementById('mini-nav').innerHTML = state.questions.map((q, i) => {
+        const chk = state.checked[q.id] || state.submitted;
+        let cls = 'bg-slate-100 border-slate-300 text-slate-600';
+        if (chk) {
+          cls = evaluateQ(q) ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white';
+        } else if (isAnsweredQ(q)) {
+          cls = 'bg-teal-100 border-teal-400 text-teal-800';
+        }
+        return `<a href="#qcard-${q.id}" class="w-7 h-7 rounded-lg border font-black text-xs flex items-center justify-center transition-transform hover:scale-110 ${cls}">${i + 1}</a>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. RENDER CÂU HỎI
+    // =========================================================================
+    const MATCH_COLORS = [
+      { bg: 'bg-teal-100', border: 'border-teal-500', text: 'text-teal-900', dot: 'bg-teal-600' },
+      { bg: 'bg-orange-100', border: 'border-orange-500', text: 'text-orange-900', dot: 'bg-orange-500' },
+      { bg: 'bg-indigo-100', border: 'border-indigo-500', text: 'text-indigo-900', dot: 'bg-indigo-500' },
+      { bg: 'bg-rose-100', border: 'border-rose-500', text: 'text-rose-900', dot: 'bg-rose-500' }
+    ];
+
+    function renderCard(q, idx) {
+      const isChk = state.checked[q.id] || state.submitted;
+      const isOk = isChk ? evaluateQ(q) : false;
+      const ans = state.answers[q.id];
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+      const typeNames = {
+        mcq: 'Trắc nghiệm',
+        checkbox: 'Chọn nhiều đáp án',
+        tf: 'Đúng / Sai',
+        fill_typing: 'Điền từ',
+        fill_bank: 'Điền từ (Ngân hàng từ)',
+        match: 'Nối thông tin',
+        classify: 'Phân loại',
+        short: 'Tự luận ngắn'
+      };
+
+      const borderCls = !isChk ? 'border-teal-100' : isOk ? 'border-emerald-400 bg-emerald-50/20' : 'border-rose-400 bg-rose-50/20';
+      let body = '';
+
+      if (q.type === 'mcq' || q.type === 'checkbox') {
+        body = `<div class="grid grid-cols-1 ${q.type === 'mcq' ? 'sm:grid-cols-2' : ''} gap-2.5">` +
+          q.options.map((opt, oi) => {
+            const sel = q.type === 'mcq' ? ans === oi : ans.includes(oi);
+            let cls = 'border-slate-200 bg-slate-50/70 hover:bg-teal-50 hover:border-teal-300 text-slate-700';
+            if (sel) cls = 'border-[#0D9488] bg-teal-50 text-teal-900 ring-2 ring-teal-200';
+            if (isChk) {
+              if (sel && opt.isCorrect) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+              else if (sel && !opt.isCorrect) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+              else if (!sel && opt.isCorrect) cls = 'border-emerald-400 bg-emerald-50/50 text-emerald-800 border-dashed';
+            }
+            const badge = q.type === 'checkbox'
+              ? `<span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 text-xs font-black ${sel ? 'bg-[#0D9488] border-[#0D9488] text-white' : 'border-slate-300 bg-white'}">${sel ? '✓' : ''}</span>`
+              : `<span class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-black ${sel ? 'bg-[#0D9488] border-[#0D9488] text-white' : 'border-slate-300 bg-white text-slate-600'}">${letters[oi]}</span>`;
+            return `<button type="button" data-action="opt" data-qid="${q.id}" data-oi="${oi}" class="btn-pop w-full text-left p-3 rounded-2xl border-2 font-bold text-sm flex items-start gap-2.5 ${cls}">${badge}<span class="leading-snug">${opt.text}</span></button>`;
+          }).join('') + `</div>`;
+      } else if (q.type === 'tf') {
+        const clsD = ans === 'Đ'
+          ? (isChk ? (q.answer === 'Đ' ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white') : 'bg-[#0D9488] border-[#0D9488] text-white')
+          : 'bg-white border-slate-300 text-slate-700 hover:border-teal-400';
+        const clsS = ans === 'S'
+          ? (isChk ? (q.answer === 'S' ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white') : 'bg-[#F97316] border-[#F97316] text-white')
+          : 'bg-white border-slate-300 text-slate-700 hover:border-orange-400';
+        body = `
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" data-action="tf" data-qid="${q.id}" data-val="Đ" class="btn-pop px-6 py-2.5 rounded-2xl border-2 font-black text-sm ${clsD}">✅ Đúng (Đ)</button>
+            <button type="button" data-action="tf" data-qid="${q.id}" data-val="S" class="btn-pop px-6 py-2.5 rounded-2xl border-2 font-black text-sm ${clsS}">❌ Sai (S)</button>
+            ${isChk ? `<span class="text-xs font-black px-3 py-1.5 rounded-xl ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">Đáp án đúng: ${q.answer === 'Đ' ? 'Đúng (Đ)' : 'Sai (S)'}</span>` : ''}
+          </div>`;
+      } else if (q.type === 'fill_typing') {
+        let bi = 0;
+        body = `<p class="text-base font-bold leading-loose text-slate-700">` +
+          q.parts.map((p) => {
+            if (typeof p === 'string') return `<span>${p}</span>`;
+            const k = bi++;
+            const val = ans[k] || '';
+            const st = isChk ? (val.trim().toLowerCase() === p.answer.trim().toLowerCase() ? 'correct' : 'wrong') : '';
+            return `<input type="text" data-action="fill-type" data-qid="${q.id}" data-idx="${k}" value="${val}" placeholder="${p.placeholder || '...'}" class="blank-slot w-24 outline-none ${st}" />`;
+          }).join('') + `</p>`;
+      } else if (q.type === 'fill_bank') {
+        let bi = 0;
+        const textHtml = `<p class="text-base font-bold leading-loose text-slate-700">` +
+          q.parts.map((p) => {
+            if (typeof p === 'string') return `<span>${p}</span>`;
+            const k = bi++;
+            const val = ans[k] || '';
+            const active = state.activeBlank && state.activeBlank.qId === q.id && state.activeBlank.idx === k;
+            const st = isChk ? (val === p.answer ? 'correct' : 'wrong') : '';
+            return `<span data-action="fill-slot" data-qid="${q.id}" data-idx="${k}" class="blank-slot ${active ? 'active' : ''} ${st}">${val || '...'}</span>`;
+          }).join('') + `</p>`;
+        const bankHtml = `<div class="bg-teal-50/70 border-2 border-dashed border-teal-200 rounded-2xl p-3 flex flex-wrap gap-2 mt-3">
+          <span class="w-full text-xs font-extrabold text-teal-700">Ngân hàng từ (bấm từ để điền, bấm chỗ trống để trả từ về):</span>
+          ${q.bank.map((w) => {
+            const used = ans.includes(w);
+            return `<button type="button" data-action="fill-word" data-qid="${q.id}" data-word="${w.replace(/"/g, '&quot;')}" class="btn-pop px-3 py-1.5 rounded-xl text-sm font-extrabold border-2 ${used ? 'bg-slate-100 border-slate-200 text-slate-400 line-through' : 'bg-white border-teal-300 text-teal-800 hover:bg-orange-50 hover:border-orange-300'}">${w}</button>`;
+          }).join('')}
+        </div>`;
+        body = textHtml + bankHtml;
+      } else if (q.type === 'match') {
+        const selL = state.selectedLeft[q.id];
+        const leftHtml = q.pairs.map((p, pi) => {
+          const linkedR = ans[p.id];
+          const col = linkedR ? MATCH_COLORS[pi % MATCH_COLORS.length] : null;
+          let cls = 'border-slate-200 bg-slate-50 text-slate-800';
+          if (col) cls = `${col.bg} ${col.border} ${col.text}`;
+          if (selL === p.id) cls = 'border-[#F97316] bg-orange-50 text-orange-900 ring-2 ring-orange-200';
+          if (isChk && linkedR) cls = linkedR === p.id ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900';
+          return `<button type="button" data-action="match-left" data-qid="${q.id}" data-lid="${p.id}" class="btn-pop w-full text-left p-3 rounded-2xl border-2 font-extrabold text-sm flex items-center justify-between gap-2 ${cls}">
+            <span>${pi + 1}. ${p.left}</span>
+            ${linkedR ? `<span class="w-6 h-6 rounded-full text-white text-xs flex items-center justify-center shrink-0 ${isChk ? (linkedR === p.id ? 'bg-emerald-500' : 'bg-rose-500') : col.dot}">${pi + 1}</span>` : ''}
+          </button>`;
+        }).join('');
+        const rightHtml = q.rightItems.map((ri) => {
+          const linkedL = Object.keys(ans).find((k) => ans[k] === ri.pairId);
+          const lIdx = linkedL ? q.pairs.findIndex((p) => p.id === linkedL) : -1;
+          const col = lIdx >= 0 ? MATCH_COLORS[lIdx % MATCH_COLORS.length] : null;
+          let cls = 'border-slate-200 bg-white text-slate-700';
+          if (col) cls = `${col.bg} ${col.border} ${col.text}`;
+          if (isChk && linkedL) cls = linkedL === ri.pairId ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900';
+          return `<button type="button" data-action="match-right" data-qid="${q.id}" data-rid="${ri.pairId}" class="btn-pop w-full text-left p-3 rounded-2xl border-2 font-bold text-sm flex items-center justify-between gap-2 ${cls}">
+            <span>${ri.text}</span>
+            ${lIdx >= 0 ? `<span class="w-6 h-6 rounded-full text-white text-xs flex items-center justify-center shrink-0 ${isChk ? (linkedL === ri.pairId ? 'bg-emerald-500' : 'bg-rose-500') : col.dot}">${lIdx + 1}</span>` : ''}
+          </button>`;
+        }).join('');
+        body = `<div class="flex justify-end mb-2"><button type="button" data-action="match-reset" data-qid="${q.id}" class="btn-pop text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1 rounded-full">↺ Nối lại</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="space-y-2"><div class="text-xs font-black text-teal-600 uppercase">Cột A</div>${leftHtml}</div>
+            <div class="space-y-2"><div class="text-xs font-black text-orange-600 uppercase">Cột B</div>${rightHtml}</div>
+          </div>`;
+      } else if (q.type === 'classify') {
+        body = `<div class="space-y-2">` +
+          q.items.map((it, ii) => {
+            const val = ans[ii];
+            const ok = isChk && val === it.category;
+            const bad = isChk && val !== it.category;
+            return `<div class="p-3 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${ok ? 'border-emerald-400 bg-emerald-50/50' : bad ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200 bg-slate-50/60'}">
+              <span class="font-bold text-sm text-slate-800 flex-1">${it.text}</span>
+              <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <button type="button" data-action="cls" data-qid="${q.id}" data-ii="${ii}" data-val="Thuận lợi" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-black border-2 ${val === 'Thuận lợi' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-slate-600'}">👍 Thuận lợi</button>
+                <button type="button" data-action="cls" data-qid="${q.id}" data-ii="${ii}" data-val="Khó khăn" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-black border-2 ${val === 'Khó khăn' ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white border-slate-300 text-slate-600'}">⚠️ Khó khăn</button>
+                ${isChk ? `<span class="text-xs font-black px-2 py-1 rounded-lg ${ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${it.category}</span>` : ''}
+              </div>
+            </div>`;
+          }).join('') + `</div>`;
+      } else if (q.type === 'short') {
+        const txt = (ans || '').toLowerCase();
+        const hits = q.keywords.filter((k) => txt.includes(k.toLowerCase()));
+        body = `<textarea data-action="short" data-qid="${q.id}" rows="3" placeholder="Em hãy nhập câu trả lời..." class="w-full rounded-2xl border-2 border-slate-200 focus:border-[#0D9488] p-3 font-bold text-sm outline-none">${ans || ''}</textarea>
+          ${isChk ? `<div class="mt-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-xs sm:text-sm space-y-1">
+            <div class="font-black text-emerald-800">🔑 Từ khóa khớp: ${hits.length ? hits.join(', ') : 'Chưa khớp từ khóa'}</div>
+            <div class="font-bold text-slate-700"><b class="text-emerald-800">Gợi ý:</b> ${q.sample}</div>
+          </div>` : ''}`;
+      }
+
+      const expHtml = isChk && q.explanation
+        ? `<div class="text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-2xl ${isOk ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">${isOk ? '🎉 Chính xác! ' : '💡 Giải thích: '}${q.explanation}</div>`
+        : '';
+
+      return `
+        <article id="qcard-${q.id}" class="bg-white rounded-2xl p-4 sm:p-5 border-2 card-soft space-y-3 ${borderCls}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-[#0D9488] text-white">Câu ${idx + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-100">${q.topicLabel}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">${typeNames[q.type]}</span>
+            </div>
+            <button type="button" data-action="check-one" data-qid="${q.id}" class="btn-pop text-xs font-black px-3 py-1 rounded-xl border-2 border-orange-200 bg-orange-50 hover:bg-orange-100 text-[#F97316]">
+              ${isChk ? (isOk ? '✅ Đúng' : '🔁 Chấm lại') : '✔ Kiểm tra'}
+            </button>
+          </div>
+          <h3 class="font-extrabold text-sm sm:text-base text-slate-800 leading-snug">${q.question}</h3>
+          ${body}
+          ${expHtml}
+        </article>`;
+    }
+
+    function renderAll() {
+      document.getElementById('questions-container').innerHTML = state.questions.map((q, i) => renderCard(q, i)).join('');
+      updateProgressAndNav();
+    }
+
+    function rerenderOne(qid) {
+      const idx = state.questions.findIndex((x) => x.id === qid);
+      if (idx === -1) return;
+      const old = document.getElementById(`qcard-${qid}`);
+      if (!old) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = renderCard(state.questions[idx], idx);
+      old.replaceWith(tmp.firstElementChild);
+      updateProgressAndNav();
+    }
+
+    // Event delegation
+    document.getElementById('questions-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const act = btn.dataset.action;
+      const qid = btn.dataset.qid;
+      const q = state.questions.find((x) => x.id === qid);
+      if (!q) return;
+
+      if (act === 'opt') {
+        sfxClick();
+        const oi = Number(btn.dataset.oi);
+        if (q.type === 'mcq') state.answers[qid] = oi;
+        else {
+          const arr = state.answers[qid];
+          const p = arr.indexOf(oi);
+          if (p >= 0) arr.splice(p, 1); else arr.push(oi);
+        }
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'tf') {
+        sfxClick();
+        state.answers[qid] = btn.dataset.val;
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'fill-slot') {
+        sfxClick();
+        const idx = Number(btn.dataset.idx);
+        if (state.answers[qid][idx]) state.answers[qid][idx] = '';
+        state.activeBlank = { qId: qid, idx };
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'fill-word') {
+        sfxClick();
+        const w = btn.dataset.word;
+        const arr = state.answers[qid];
+        let target = (state.activeBlank && state.activeBlank.qId === qid) ? state.activeBlank.idx : arr.findIndex((v) => !v);
+        if (target === -1) { showToast('Đã điền đủ ô trống! Bấm vào 1 ô để trả từ về.'); return; }
+        const prev = arr.indexOf(w);
+        if (prev !== -1) arr[prev] = '';
+        arr[target] = w;
+        const next = arr.findIndex((v) => !v);
+        state.activeBlank = next !== -1 ? { qId: qid, idx: next } : null;
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'match-left') {
+        sfxClick();
+        state.selectedLeft[qid] = state.selectedLeft[qid] === btn.dataset.lid ? null : btn.dataset.lid;
+        rerenderOne(qid);
+      } else if (act === 'match-right') {
+        const lid = state.selectedLeft[qid];
+        if (!lid) { showToast('Hãy chọn 1 ý ở Cột A trước nhé!'); return; }
+        sfxClick();
+        const map = state.answers[qid];
+        Object.keys(map).forEach((k) => { if (map[k] === btn.dataset.rid) delete map[k]; });
+        map[lid] = btn.dataset.rid;
+        state.selectedLeft[qid] = null;
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'match-reset') {
+        sfxClick();
+        state.answers[qid] = {};
+        state.selectedLeft[qid] = null;
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'cls') {
+        sfxClick();
+        state.answers[qid][Number(btn.dataset.ii)] = btn.dataset.val;
+        state.checked[qid] = false;
+        rerenderOne(qid);
+      } else if (act === 'check-one') {
+        state.checked[qid] = true;
+        if (evaluateQ(q)) sfxCorrect(); else sfxWrong();
+        rerenderOne(qid);
+      }
+    });
+
+    document.getElementById('questions-container').addEventListener('input', (e) => {
+      const el = e.target;
+      const act = el.dataset.action;
+      if (!act) return;
+      const qid = el.dataset.qid;
+      if (act === 'fill-type') {
+        state.answers[qid][Number(el.dataset.idx)] = el.value;
+        state.checked[qid] = false;
+        updateProgressAndNav();
+      } else if (act === 'short') {
+        state.answers[qid] = el.value;
+        updateProgressAndNav();
+      }
+    });
+
+    // =========================================================================
+    // 6. KẾT NỐI GOOGLE APPS SCRIPT (doPost & doGet)
+    // =========================================================================
+    async function sendResultToSheets(payload) {
+      const box = document.getElementById('submit-status-box');
+      const msg = document.getElementById('submit-status-msg');
+      const retryBtn = document.getElementById('btn-retry-send');
+      const url = getScriptUrl();
+
+      if (!url) {
+        box.className = 'rounded-2xl p-4 border-2 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-3';
+        msg.className = 'text-sm font-extrabold text-amber-800';
+        msg.textContent = '⚠️ Chưa cấu hình URL Google Apps Script. Giáo viên bấm ⚙️ Cài đặt GV để dán URL lưu điểm.';
+        retryBtn.classList.remove('hidden');
+        return;
+      }
+
+      box.className = 'rounded-2xl p-4 border-2 bg-teal-50 border-teal-200 flex flex-wrap items-center justify-between gap-3';
+      msg.className = 'text-sm font-extrabold text-teal-800';
+      msg.textContent = '⏳ Đang gửi kết quả lên Google Sheets...';
+      retryBtn.classList.add('hidden');
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        box.className = 'rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-200 flex flex-wrap items-center justify-between gap-3';
+        msg.className = 'text-sm font-extrabold text-emerald-800';
+        msg.textContent = '✅ Đã lưu kết quả thành công lên bảng điểm Google Sheets!';
+      } catch (err) {
+        box.className = 'rounded-2xl p-4 border-2 bg-rose-50 border-rose-200 flex flex-wrap items-center justify-between gap-3';
+        msg.className = 'text-sm font-extrabold text-rose-800';
+        msg.textContent = '❌ Có lỗi khi gửi kết quả. Vui lòng kiểm tra mạng hoặc URL Apps Script.';
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    async function loadLeaderboard() {
+      const modal = document.getElementById('lb-modal');
+      const content = document.getElementById('lb-content');
+      modal.classList.remove('hidden');
+
+      const url = getScriptUrl();
+      if (!url) {
+        content.innerHTML = `<div class="text-center py-8 space-y-2">
+          <div class="text-4xl">⚙️</div>
+          <p class="text-sm font-extrabold text-amber-700">Chưa dán URL Web App Google Apps Script.</p>
+          <p class="text-xs font-bold text-slate-500">Vui lòng bấm nút <b>Cài đặt GV</b> ở góc trên để dán link Web App trước khi xem bảng xếp hạng.</p>
+        </div>`;
+        return;
+      }
+
+      content.innerHTML = `<p class="text-sm font-bold text-teal-700 text-center py-8">⏳ Đang tải bảng xếp hạng từ Google Sheets...</p>`;
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=leaderboard`);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.data || data.rows || []);
+        if (!rows.length) {
+          content.innerHTML = `<p class="text-sm font-bold text-slate-500 text-center py-8">Chưa có dữ liệu điểm trên bảng xếp hạng.</p>`;
+          return;
+        }
+        // Sắp xếp điểm giảm dần, thời gian tăng dần
+        rows.sort((a, b) => {
+          const da = Number(a.diem || a.score || 0);
+          const db = Number(b.diem || b.score || 0);
+          if (db !== da) return db - da;
+          return String(a.thoiGian || a.time || '').localeCompare(String(b.thoiGian || b.time || ''));
+        });
+
+        content.innerHTML = rows.slice(0, 20).map((r, i) => {
+          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`;
+          return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl border ${i < 3 ? 'bg-orange-50 border-orange-200' : 'bg-slate-50 border-slate-200'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center font-black text-sm shrink-0">${medal}</span>
+              <div class="min-w-0">
+                <div class="font-black text-sm text-slate-800 truncate">${r.hoTen || r.name || 'Học sinh'}</div>
+                <div class="text-xs font-bold text-slate-500">Lớp ${r.lop || r.class || '--'} • ⏱ ${r.thoiGian || r.time || '--'}</div>
+              </div>
+            </div>
+            <div class="font-black text-base text-[#0D9488] shrink-0">${Number(r.diem || r.score || 0).toFixed(1)}đ</div>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        content.innerHTML = `<p class="text-sm font-extrabold text-rose-600 text-center py-8">Không thể tải bảng xếp hạng. Hãy kiểm tra lại quyền truy cập Web App ("Bất kỳ ai").</p>`;
+      }
+    }
+
+    // =========================================================================
+    // 7. ĐIỀU HƯỚNG MÀN HÌNH & ĐỒNG HỒ
+    // =========================================================================
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.elapsedSec = 0;
+      document.getElementById('timer-badge').textContent = '⏱ 00:00';
+      state.timerId = setInterval(() => {
+        state.elapsedSec++;
+        document.getElementById('timer-badge').textContent = `⏱ ${formatTime(state.elapsedSec)}`;
+      }, 1000);
+    }
+
+    function startQuiz() {
+      const nameVal = document.getElementById('input-name').value.trim();
+      const classVal = document.getElementById('input-class').value.trim();
+      if (!nameVal || !classVal) {
+        showToast('⚠️ Em hãy nhập đầy đủ Họ tên và Lớp trước khi bắt đầu nhé!');
+        return;
+      }
+      state.name = nameVal;
+      state.className = classVal;
+      buildSession();
+
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('summary-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('timer-badge').classList.remove('hidden');
+      document.getElementById('score-badge').classList.remove('hidden');
+      document.getElementById('progress-wrap').classList.remove('hidden');
+
+      document.getElementById('info-name').textContent = state.name;
+      document.getElementById('info-class').textContent = state.className;
+      document.getElementById('info-mode').textContent = MODE_NAMES[state.mode];
+
+      renderAll();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('🔀 Đã đảo ngẫu nhiên câu hỏi và đáp án!');
+    }
+
+    function submitQuiz() {
+      clearInterval(state.timerId);
+      state.submitted = true;
+      state.questions.forEach((q) => { state.checked[q.id] = true; });
+      renderAll();
+
+      const total = state.questions.length;
+      const okCount = state.questions.filter((q) => evaluateQ(q)).length;
+      const score10 = total ? Number(((okCount / total) * 10).toFixed(1)) : 0;
+      const timeStr = formatTime(state.elapsedSec);
+
+      const topicStat = (t) => {
+        const list = state.questions.filter((q) => q.topic === t);
+        if (!list.length) return '0/0';
+        const c = list.filter((q) => evaluateQ(q)).length;
+        return `${c}/${list.length}`;
+      };
+      const p1 = topicStat(1), p2 = topicStat(2), p3 = topicStat(3);
+
+      document.getElementById('sum-score10').textContent = score10.toFixed(1);
+      document.getElementById('sum-correct').textContent = `${okCount} / ${total}`;
+      document.getElementById('sum-time').textContent = timeStr;
+      document.getElementById('sum-class').textContent = state.className;
+      document.getElementById('stat-p1').textContent = `Phần 1: ${p1}`;
+      document.getElementById('stat-p2').textContent = `Phần 2: ${p2}`;
+      document.getElementById('stat-p3').textContent = `Phần 3: ${p3}`;
+
+      const em = document.getElementById('sum-emoji');
+      const ti = document.getElementById('sum-title');
+      const su = document.getElementById('sum-subtitle');
+      if (score10 >= 8.0) {
+        em.textContent = '🏆';
+        ti.textContent = 'Nhà sử học nhí xuất sắc!';
+        su.textContent = 'Chúc mừng em đã đạt điểm rất cao trong lượt ôn tập này!';
+        sfxFanfare();
+        fireConfetti();
+      } else if (score10 >= 5.0) {
+        em.textContent = '🥈';
+        ti.textContent = 'Làm bài tốt lắm!';
+        su.textContent = 'Xem lại các câu sai và thử sức thêm lượt nữa để đạt 10 điểm nhé!';
+        sfxCorrect();
+      } else {
+        em.textContent = '🌟';
+        ti.textContent = 'Cố gắng thêm nhé!';
+        su.textContent = 'Em hãy đọc kĩ phần giải thích màu đỏ và làm lại lượt mới nha!';
+        sfxWrong();
+      }
+
+      const payload = {
+        hoTen: state.name,
+        lop: state.className,
+        cheDo: MODE_NAMES[state.mode],
+        diem: score10,
+        soCauDung: okCount,
+        tongSoCau: total,
+        thoiGian: timeStr,
+        phan1: p1,
+        phan2: p2,
+        phan3: p3,
+        chiTiet: state.questions.map((q, i) => `C${i + 1}:${evaluateQ(q) ? 'Đ' : 'S'}`).join(' ')
+      };
+      state.lastPayload = payload;
+
+      const sumScreen = document.getElementById('summary-screen');
+      sumScreen.classList.remove('hidden');
+      sumScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      sendResultToSheets(payload);
+    }
+
+    function goHome() {
+      clearInterval(state.timerId);
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('summary-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      document.getElementById('timer-badge').classList.add('hidden');
+      document.getElementById('score-badge').classList.add('hidden');
+      document.getElementById('progress-wrap').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Gắn sự kiện UI
+    document.querySelectorAll('.mode-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        sfxClick();
+        state.mode = card.dataset.mode;
+        document.querySelectorAll('.mode-card').forEach((c) => {
+          c.classList.remove('border-[#0D9488]', 'bg-teal-50', 'ring-2', 'ring-teal-200');
+          c.classList.add('border-slate-200', 'bg-white');
+        });
+        card.classList.add('border-[#0D9488]', 'bg-teal-50', 'ring-2', 'ring-teal-200');
+        card.classList.remove('border-slate-200', 'bg-white');
+      });
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => { sfxClick(); startQuiz(); });
+    document.getElementById('btn-reshuffle').addEventListener('click', () => { sfxClick(); startQuiz(); });
+    document.getElementById('btn-reshuffle-bottom').addEventListener('click', () => { sfxClick(); startQuiz(); });
+    document.getElementById('btn-sum-retry').addEventListener('click', () => { sfxClick(); startQuiz(); });
+    document.getElementById('btn-home').addEventListener('click', () => { sfxClick(); goHome(); });
+    document.getElementById('btn-sum-home').addEventListener('click', () => { sfxClick(); goHome(); });
+    document.getElementById('btn-submit').addEventListener('click', submitQuiz);
+    document.getElementById('btn-review').addEventListener('click', () => {
+      sfxClick();
+      document.getElementById('quiz-screen').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('btn-retry-send').addEventListener('click', () => {
+      if (state.lastPayload) sendResultToSheets(state.lastPayload);
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.getElementById('sound-icon').textContent = soundOn ? '🔊' : '🔇';
+      showToast(soundOn ? 'Đã bật âm thanh' : 'Đã tắt âm thanh');
+    });
+
+    // Settings modal
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      sfxClick();
+      document.getElementById('input-script-url').value = getScriptUrl();
+      document.getElementById('test-conn-result').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-save-url').addEventListener('click', () => {
+      const val = document.getElementById('input-script-url').value.trim();
+      localStorage.setItem(STORAGE_KEY, val);
+      updateConnectionBadge();
+      document.getElementById('settings-modal').classList.add('hidden');
+      showToast(val ? '✅ Đã lưu URL Google Apps Script!' : 'Đã xóa URL Web App.');
+    });
+    document.getElementById('btn-test-conn').addEventListener('click', async () => {
+      const url = document.getElementById('input-script-url').value.trim();
+      const resBox = document.getElementById('test-conn-result');
+      resBox.classList.remove('hidden');
+      if (!url) {
+        resBox.className = 'text-xs font-extrabold px-3 py-2 rounded-xl bg-amber-50 text-amber-800';
+        resBox.textContent = '⚠️ Vui lòng nhập URL Web App trước khi kiểm tra.';
+        return;
+      }
+      resBox.className = 'text-xs font-extrabold px-3 py-2 rounded-xl bg-teal-50 text-teal-800';
+      resBox.textContent = '⏳ Đang kiểm tra kết nối...';
+      try {
+        await fetch(`${url}${url.includes('?') ? '&' : '?'}action=leaderboard`);
+        resBox.className = 'text-xs font-extrabold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800';
+        resBox.textContent = '✅ Kết nối tới Apps Script thành công!';
+      } catch (e) {
+        resBox.className = 'text-xs font-extrabold px-3 py-2 rounded-xl bg-rose-50 text-rose-800';
+        resBox.textContent = '❌ Không kết nối được. Kiểm tra lại URL hoặc quyền "Bất kỳ ai".';
+      }
+    });
+
+    // Leaderboard modal
+    document.getElementById('btn-open-leaderboard').addEventListener('click', () => { sfxClick(); loadLeaderboard(); });
+    document.getElementById('btn-sum-lb').addEventListener('click', () => { sfxClick(); loadLeaderboard(); });
+    document.getElementById('btn-close-lb').addEventListener('click', () => {
+      document.getElementById('lb-modal').classList.add('hidden');
+    });
+
+    // Khởi tạo trạng thái ban đầu
+    updateConnectionBadge();
+  </script>
+</body>
+</html>

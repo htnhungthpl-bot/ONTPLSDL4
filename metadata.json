@@ -1,0 +1,6 @@
+{
+  "name": "Sổ Tay Sử Địa 4",
+  "description": "Ứng dụng ôn tập Lịch sử và Địa lí lớp 4 Học kì 1 với sơ đồ trực quan, thẻ ghi nhớ, 36 câu hỏi đa dạng và đề thi thử theo đề cương.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
